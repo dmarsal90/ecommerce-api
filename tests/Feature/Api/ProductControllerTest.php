@@ -184,6 +184,21 @@ class ProductControllerTest extends TestCase
         $this->assertLessThan($data[0]['compare_at_price'], $data[0]['price']);
     }
 
+    public function test_product_exposes_its_material(): void
+    {
+        $category = Category::factory()->create(['is_active' => true]);
+        $brand = Brand::factory()->create(['is_active' => true]);
+        Product::factory()->create([
+            'category_id' => $category->id,
+            'brand_id' => $brand->id,
+            'slug' => 'cotton-tee',
+            'material' => '100% Cotton',
+            'is_active' => true,
+        ]);
+
+        $this->getJson('/api/products/cotton-tee')->assertOk()->assertJsonPath('data.material', '100% Cotton');
+    }
+
     public function test_can_get_product_by_slug(): void
     {
         $category = Category::factory()->create(['is_active' => true]);

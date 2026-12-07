@@ -27,6 +27,20 @@ class CollectionControllerTest extends TestCase
             ]);
     }
 
+    public function test_products_count_only_counts_active_products(): void
+    {
+        $collection = Collection::factory()->create(['is_active' => true]);
+        $category = Category::factory()->create(['is_active' => true]);
+        $brand = Brand::factory()->create(['is_active' => true]);
+        $active = Product::factory()->create(['category_id' => $category->id, 'brand_id' => $brand->id, 'is_active' => true]);
+        $inactive = Product::factory()->create(['category_id' => $category->id, 'brand_id' => $brand->id, 'is_active' => false]);
+        $collection->products()->attach([$active->id, $inactive->id]);
+
+        $this->getJson('/api/collections')->assertOk()->assertJsonPath('data.0.products_count', 1);
+        $this->getJson('/api/brands')->assertOk()->assertJsonPath('data.0.products_count', 1);
+        $this->getJson('/api/categories')->assertOk()->assertJsonPath('data.0.products_count', 1);
+    }
+
     public function test_can_get_collection_by_slug(): void
     {
         $collection = Collection::factory()->create(['slug' => 'test-collection', 'is_active' => true]);
