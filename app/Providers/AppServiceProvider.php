@@ -60,6 +60,13 @@ class AppServiceProvider extends ServiceProvider
         // Card-testing and enumeration guard for every payment endpoint.
         RateLimiter::for('payments', fn (Request $request) => Limit::perMinute(10)->by($request->user()?->id ?: $request->ip()));
 
+        // Per-account guards. The storefront calls the API from its own server, so the client IP is the same for every
+        // visitor: the account (email) has to be part of the key or one attacker would share a bucket with everyone.
+        // shortcut: not keyed by the real client IP until the storefront forwards it and the API trusts that proxy.
+        $account = fn (Request $request) => strtolower(is_string($request->input('email')) ? $request->input('email') : '').'|'.$request->ip();
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)->by($account($request)));
+        RateLimiter::for('password-reset', fn (Request $request) => Limit::perHour(5)->by($account($request)));
+
         // Branded, translated emails in the request's language (see SetLocale).
         // Secured encoding keeps user-controlled values such as the name from being parsed as Markdown.
         Markdown::withSecuredEncoding();
