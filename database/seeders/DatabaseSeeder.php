@@ -15,6 +15,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Demo and client photos referenced by the seeded records
+        DemoPhoto::publish();
+
         // Core users and permissions
         $this->call([
             PermissionSeeder::class,
