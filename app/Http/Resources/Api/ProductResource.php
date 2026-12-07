@@ -16,6 +16,7 @@ class ProductResource extends JsonResource
             'sku' => $this->sku,
             'description' => $this->description,
             'short_description' => $this->short_description,
+            'material' => $this->material,
             'price' => $this->price,
             'compare_at_price' => $this->compare_at_price,
             'is_active' => $this->is_active,
