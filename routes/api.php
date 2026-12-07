@@ -85,12 +85,12 @@ Route::middleware(['api', 'cart.token'])->group(function () {
     Route::get('/cart/count', [CartController::class, 'count']);
 });
 
-// Public auth routes with auth rate limiter
+// Public auth routes; login, forgot and reset are throttled per account (see AppServiceProvider)
 Route::middleware(['api', 'cart.token'])->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
-    Route::post('/forgot-password', [PasswordResetController::class, 'forgot']);
-    Route::post('/reset-password', [PasswordResetController::class, 'reset']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:password-reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:login');
     Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
         ->whereNumber('id')
         ->middleware('throttle:6,1')
