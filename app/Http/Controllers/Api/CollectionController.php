@@ -15,7 +15,7 @@ class CollectionController extends Controller
     {
         $collections = Collection::where('is_active', true)
             ->orderBy('sort_order')
-            ->withCount('products')
+            ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
             ->get();
 
         return CollectionResource::collection($collections)->response();

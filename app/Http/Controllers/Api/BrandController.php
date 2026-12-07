@@ -15,7 +15,7 @@ class BrandController extends Controller
     {
         $brands = Brand::where('is_active', true)
             ->orderBy('sort_order')
-            ->withCount('products')
+            ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
             ->get();
 
         return BrandResource::collection($brands)->response();

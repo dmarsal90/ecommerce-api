@@ -205,7 +205,7 @@ class CartService
                     'sku' => $product->sku,
                     'price' => $product->price,
                     'compare_at_price' => $product->compare_at_price,
-                    'images' => ProductImageResource::collection($product->images)->resolve(),
+                    'images' => ProductImageResource::collection($product->imagesFor($variant))->resolve(),
                 ],
                 variant: $variant ? [
                     'id' => $variant->id,
