@@ -5,6 +5,8 @@ namespace Tests\Feature\Api;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductAttribute;
+use App\Models\ProductAttributeValue;
 use App\Models\ProductVariant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -286,5 +288,25 @@ class CartControllerTest extends TestCase
         $image = $this->getJson('/api/cart')->assertOk()->json('data.items.0.product.images.0');
         $this->assertStringEndsWith('/storage/demo/tee.jpg', $image['url']);
         $this->assertSame('Tee', $image['alt']);
+    }
+
+    public function test_cart_item_shows_the_photos_of_the_variant_colour_first(): void
+    {
+        $color = ProductAttribute::create(['name' => 'Color', 'slug' => 'color', 'type' => 'select', 'is_active' => true]);
+        $black = ProductAttributeValue::create(['attribute_id' => $color->id, 'value' => 'Black', 'slug' => 'black', 'is_active' => true]);
+        $blue = ProductAttributeValue::create(['attribute_id' => $color->id, 'value' => 'Blue', 'slug' => 'blue', 'is_active' => true]);
+
+        $product = Product::factory()->create(['price' => 50, 'quantity' => 100, 'track_quantity' => true, 'is_active' => true]);
+        $product->images()->create(['path' => 'products/black.jpg', 'sort_order' => 1, 'color_value_id' => $black->id]);
+        $product->images()->create(['path' => 'products/all.jpg', 'sort_order' => 2]);
+        $product->images()->create(['path' => 'products/blue.jpg', 'sort_order' => 3, 'color_value_id' => $blue->id]);
+        $variant = ProductVariant::factory()->create(['product_id' => $product->id, 'price' => 50, 'quantity' => 10, 'track_quantity' => true, 'is_active' => true]);
+        $variant->attributeValues()->attach($blue->id);
+
+        $this->postJson('/api/cart', ['product_id' => $product->id, 'variant_id' => $variant->id, 'quantity' => 1])->assertOk();
+
+        $images = $this->getJson('/api/cart')->assertOk()->json('data.items.0.product.images');
+        $this->assertSame(['blue', null], array_column($images, 'color'));
+        $this->assertStringEndsWith('products/blue.jpg', $images[0]['url']);
     }
 }

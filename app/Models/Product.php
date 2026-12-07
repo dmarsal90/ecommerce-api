@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Str;
 
 class Product extends Model
@@ -57,6 +58,21 @@ class Product extends Model
     public function variants(): HasMany
     {
         return $this->hasMany(ProductVariant::class)->where('is_active', true);
+    }
+
+    /** Photos for one variant: those of its colour first, then the ones for every colour; other colours' photos are left out. */
+    public function imagesFor(?ProductVariant $variant): SupportCollection
+    {
+        $color = $variant?->attributeValues->first(fn ($value) => $value->attribute?->slug === 'color');
+
+        if (! $color) {
+            return $this->images;
+        }
+
+        return $this->images
+            ->filter(fn ($image) => $image->color_value_id === null || $image->color_value_id === $color->id)
+            ->sortBy(fn ($image) => $image->color_value_id === $color->id ? 0 : 1)
+            ->values();
     }
 
     public function images(): HasMany
