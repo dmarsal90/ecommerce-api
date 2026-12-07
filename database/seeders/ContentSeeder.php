@@ -26,72 +26,19 @@ class ContentSeeder extends Seeder
 
     private function seedBanners(): void
     {
-        $banners = [
-            [
-                'title' => 'Spring Sale - Up to 50% Off',
-                'subtitle' => 'Refresh your wardrobe with amazing deals',
-                'image' => DemoPhoto::path('sweatshirt-1'),
-                'link_url' => '/collections/spring-2024',
-                'link_text' => 'Shop Now',
-                'position' => 'homepage_hero',
-                'is_active' => true,
-                'sort_order' => 1,
-                'start_date' => now()->format('Y-m-d'),
-                'end_date' => now()->addMonths(3)->format('Y-m-d'),
-            ],
-            [
-                'title' => 'New Arrivals',
-                'subtitle' => 'Check out our latest collection',
-                'image' => DemoPhoto::path('jacket-1'),
-                'link_url' => '/new-arrivals',
-                'link_text' => 'View Collection',
-                'position' => 'homepage_hero',
-                'is_active' => true,
-                'sort_order' => 2,
-                'start_date' => now()->format('Y-m-d'),
-                'end_date' => now()->addMonths(2)->format('Y-m-d'),
-            ],
-            [
-                'title' => 'Free Shipping on Orders $50+',
-                'subtitle' => 'Limited time offer',
-                'image' => null,
-                'link_url' => null,
-                'link_text' => null,
-                'position' => 'homepage_section',
-                'is_active' => true,
-                'sort_order' => 1,
-                'start_date' => now()->format('Y-m-d'),
-                'end_date' => now()->addMonths(6)->format('Y-m-d'),
-            ],
-            [
-                'title' => 'Core Essentials',
-                'subtitle' => 'Pieces you wear on repeat',
-                'image' => DemoPhoto::path('tee-1'),
-                'link_url' => '/collections/core-essentials',
-                'link_text' => 'Shop Essentials',
-                'position' => 'category_top',
-                'is_active' => true,
-                'sort_order' => 1,
-                'start_date' => now()->format('Y-m-d'),
-                'end_date' => now()->addMonths(4)->format('Y-m-d'),
-            ],
-            [
-                'title' => 'Newsletter Signup',
-                'subtitle' => 'Get 10% off your first order',
-                'image' => null,
-                'link_url' => '/newsletter',
-                'link_text' => 'Subscribe',
-                'position' => 'product_page',
-                'is_active' => true,
-                'sort_order' => 1,
-                'start_date' => now()->format('Y-m-d'),
-                'end_date' => now()->addYear()->format('Y-m-d'),
-            ],
+        // Mirrors the home hero. Its image and video ship with the storefront, which also owns the copy in six languages
+        // and does not read banners from here, so this record only keeps the panel consistent with the home.
+        $banner = [
+            'title' => 'Made for the streets.',
+            'image' => null,
+            'link_url' => '/shop',
+            'link_text' => 'Shop the drop',
+            'position' => 'homepage_hero',
+            'is_active' => true,
+            'sort_order' => 1,
         ];
 
-        foreach ($banners as $banner) {
-            Banner::firstOrCreate(['slug' => Str::slug($banner['title'])], $banner);
-        }
+        Banner::firstOrCreate(['slug' => Str::slug($banner['title'])], $banner);
     }
 
     private function seedPages(): void
@@ -245,90 +192,23 @@ class ContentSeeder extends Seeder
 
     private function seedHomepageBlocks(): void
     {
+        // Only the sections the home has today: the hero and the latest drop. Collections follow the storefront's own layout.
         $blocks = [
             [
                 'type' => 'hero_slider',
-                'title' => 'Hero Slider',
+                'title' => 'Hero',
                 'settings' => [
-                    'slides' => [
-                        ['image' => 'hero/slide-1.jpg', 'title' => 'Spring Collection', 'subtitle' => 'Up to 50% off', 'cta_text' => 'Shop Now', 'cta_url' => '/collections/spring-2024'],
-                        ['image' => 'hero/slide-2.jpg', 'title' => 'New Arrivals', 'subtitle' => 'Fresh styles weekly', 'cta_text' => 'View All', 'cta_url' => '/new-arrivals'],
-                        ['image' => 'hero/slide-3.jpg', 'title' => 'Free Shipping', 'subtitle' => 'On orders $50+', 'cta_text' => 'Learn More', 'cta_url' => '/shipping-returns'],
-                    ],
-                    'autoplay' => true,
-                    'interval' => 5000,
+                    'slides' => [['title' => 'Made for the streets.', 'cta_text' => 'Shop the drop', 'cta_url' => '/shop']],
+                    'autoplay' => false,
                 ],
                 'sort_order' => 1,
                 'is_active' => true,
             ],
             [
-                'type' => 'featured_categories',
-                'title' => 'Shop by Category',
-                'settings' => [
-                    'categories' => ['men', 'women', 'kids', 'accessories'],
-                    'show_images' => true,
-                    'columns' => 4,
-                ],
-                'sort_order' => 2,
-                'is_active' => true,
-            ],
-            [
                 'type' => 'featured_products',
-                'title' => 'Featured Products',
-                'settings' => [
-                    'product_limit' => 8,
-                    'show_price' => true,
-                    'show_rating' => true,
-                    'layout' => 'grid',
-                ],
-                'sort_order' => 3,
-                'is_active' => true,
-            ],
-            [
-                'type' => 'banner_grid',
-                'title' => 'Promotional Banners',
-                'settings' => [
-                    'banners' => [
-                        ['image' => 'promo/promo-1.jpg', 'title' => 'Men\'s Sale', 'url' => '/men?sale=true'],
-                        ['image' => 'promo/promo-2.jpg', 'title' => 'Women\'s Sale', 'url' => '/women?sale=true'],
-                        ['image' => 'promo/promo-3.jpg', 'title' => 'Accessories', 'url' => '/accessories'],
-                    ],
-                    'columns' => 3,
-                ],
-                'sort_order' => 4,
-                'is_active' => true,
-            ],
-            [
-                'type' => 'newsletter_signup',
-                'title' => 'Newsletter Signup',
-                'settings' => [
-                    'title' => 'Join Our Newsletter',
-                    'subtitle' => 'Get 10% off your first order',
-                    'button_text' => 'Subscribe',
-                    'background_color' => '#f5f5f5',
-                ],
-                'sort_order' => 5,
-                'is_active' => true,
-            ],
-            [
-                'type' => 'brand_showcase',
-                'title' => 'Our Brands',
-                'settings' => [
-                    'brands' => ['sennitwo', 'concrete-club', 'night-shift', 'low-tide', 'alley-cat', 'paper-planes'],
-                    'scrollable' => true,
-                ],
-                'sort_order' => 6,
-                'is_active' => true,
-            ],
-            [
-                'type' => 'instagram_feed',
-                'title' => 'Instagram Feed',
-                'settings' => [
-                    'username' => 'fashionstore',
-                    'post_count' => 6,
-                    'show_follow_button' => true,
-                ],
-                'sort_order' => 7,
+                'title' => 'Latest drop',
+                'settings' => ['product_limit' => 4, 'show_price' => true, 'layout' => 'grid'],
+                'sort_order' => 2,
                 'is_active' => true,
             ],
         ];
