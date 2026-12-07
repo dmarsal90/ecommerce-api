@@ -19,7 +19,7 @@ class CategoryController extends Controller
             ->where('is_active', true)
             ->whereNull('parent_id')
             ->orderBy('sort_order')
-            ->withCount('products')
+            ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
             ->get();
 
         return CategoryResource::collection($categories)->response();
