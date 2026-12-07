@@ -15,6 +15,7 @@ class ProductImageResource extends JsonResource
             'url' => MediaUrl::public($this->path),
             'alt' => $this->alt_text,
             'position' => $this->sort_order,
+            'color' => $this->colorValue?->slug,
         ];
     }
 }

@@ -184,6 +184,21 @@ class ProductControllerTest extends TestCase
         $this->assertLessThan($data[0]['compare_at_price'], $data[0]['price']);
     }
 
+    public function test_product_photos_expose_the_colour_they_belong_to(): void
+    {
+        $category = Category::factory()->create(['is_active' => true]);
+        $brand = Brand::factory()->create(['is_active' => true]);
+        $color = ProductAttribute::create(['name' => 'Color', 'slug' => 'color', 'type' => 'select', 'is_active' => true]);
+        $blue = ProductAttributeValue::create(['attribute_id' => $color->id, 'value' => 'Blue', 'slug' => 'blue', 'is_active' => true]);
+        $product = Product::factory()->create(['category_id' => $category->id, 'brand_id' => $brand->id, 'slug' => 'hoodie', 'is_active' => true]);
+        $product->images()->create(['path' => 'products/blue.jpg', 'sort_order' => 1, 'color_value_id' => $blue->id]);
+        $product->images()->create(['path' => 'products/all.jpg', 'sort_order' => 2]);
+
+        $images = $this->getJson('/api/products/hoodie')->assertOk()->json('data.images');
+
+        $this->assertSame(['blue', null], array_column($images, 'color'));
+    }
+
     public function test_product_exposes_its_material(): void
     {
         $category = Category::factory()->create(['is_active' => true]);
