@@ -27,6 +27,11 @@ class DatabaseSeeder extends Seeder
         // Content (banners, pages, menus, homepage blocks)
         $this->call(ContentSeeder::class);
 
+        // Sample discounts, customers, orders and reviews, with a well-known password: development machines only.
+        if (! app()->environment('local', 'testing')) {
+            return;
+        }
+
         $this->call(CouponSeeder::class);
 
         // Orders, customers, inventory, reviews
