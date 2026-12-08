@@ -8,7 +8,6 @@ use App\Models\OrderAddress;
 use App\Models\OrderItem;
 use App\Models\PaymentMethod;
 use App\Models\Product;
-use App\Models\ProductVariant;
 use App\Models\User;
 use App\Services\Contracts\PaymentGatewayInterface;
 use App\Services\Contracts\StockServiceInterface;
@@ -201,9 +200,9 @@ class CheckoutService
 
         foreach ($cartItems as $itemData) {
             $product = Product::findOrFail($itemData['product_id']);
-            $variant = isset($itemData['variant_id']) ? ProductVariant::findOrFail($itemData['variant_id']) : null;
+            $variant = $product->variantToBuy($itemData['variant_id'] ?? null);
 
-            if (! $product->is_active || ($variant && ! $variant->is_active)) {
+            if (! $product->is_active) {
                 throw new \InvalidArgumentException('Product or variant is not available');
             }
 

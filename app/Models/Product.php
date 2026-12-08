@@ -60,6 +60,21 @@ class Product extends Model
         return $this->hasMany(ProductVariant::class)->where('is_active', true);
     }
 
+    /**
+     * The variant being bought. Price and stock come from it, so it must be an active one of this product, and a product
+     * sold in variants cannot be bought without choosing one.
+     */
+    public function variantToBuy(int|string|null $variantId): ?ProductVariant
+    {
+        $variant = $variantId ? $this->variants()->find($variantId) : null;
+
+        if (! $variant && ($variantId || ProductVariant::where('product_id', $this->id)->exists())) {
+            throw new \InvalidArgumentException('Product or variant is not available');
+        }
+
+        return $variant;
+    }
+
     /** Photos for one variant: those of its colour first, then the ones for every colour; other colours' photos are left out. */
     public function imagesFor(?ProductVariant $variant): SupportCollection
     {
