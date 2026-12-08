@@ -71,7 +71,7 @@ class CategoryController extends Controller
             $query->orderBy('created_at', 'desc');
         }
 
-        $perPage = min($request->get('per_page', 20), 100);
+        $perPage = $this->perPage($request);
         $products = $query->paginate($perPage);
 
         return response()->json([

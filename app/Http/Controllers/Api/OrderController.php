@@ -30,7 +30,7 @@ class OrderController extends Controller
             $query->where('status', $request->status);
         }
 
-        $perPage = min($request->get('per_page', 20), 100);
+        $perPage = $this->perPage($request);
         $orders = $query->paginate($perPage);
 
         return response()->json([

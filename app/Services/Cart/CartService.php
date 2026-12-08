@@ -25,9 +25,9 @@ class CartService
     public function addItem(int $productId, int $quantity, ?int $variantId = null): CartDTO
     {
         $product = Product::findOrFail($productId);
-        $variant = $variantId ? ProductVariant::findOrFail($variantId) : null;
+        $variant = $product->variantToBuy($variantId);
 
-        if (! $product->is_active || ($variant && ! $variant->is_active)) {
+        if (! $product->is_active) {
             throw new \InvalidArgumentException('Product or variant is not available');
         }
 

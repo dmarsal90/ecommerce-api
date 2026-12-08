@@ -162,9 +162,9 @@ class OrderService
 
         foreach ($cartItems as $itemData) {
             $product = Product::findOrFail($itemData['product_id']);
-            $variant = isset($itemData['variant_id']) ? ProductVariant::findOrFail($itemData['variant_id']) : null;
+            $variant = $product->variantToBuy($itemData['variant_id'] ?? null);
 
-            if (! $product->is_active || ($variant && ! $variant->is_active)) {
+            if (! $product->is_active) {
                 throw new \InvalidArgumentException('Product or variant is not available');
             }
 
