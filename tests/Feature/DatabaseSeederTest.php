@@ -7,7 +7,9 @@ use App\Models\Order;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class DatabaseSeederTest extends TestCase
@@ -35,11 +37,14 @@ class DatabaseSeederTest extends TestCase
 
     public function test_the_first_administrator_comes_from_the_environment(): void
     {
-        config(['app.admin_email' => 'owner@shop.test', 'app.admin_password' => 'chosen-by-the-owner']);
+        // Generated on each run, so the repository never holds a password.
+        $password = Str::random(32);
+        config(['app.admin_email' => 'owner@shop.test', 'app.admin_password' => $password]);
 
         $this->seedAsProduction();
 
         $this->assertSame(['owner@shop.test'], User::pluck('email')->all());
         $this->assertTrue(User::sole()->hasRole('admin'));
+        $this->assertTrue(Hash::check($password, User::sole()->password));
     }
 }
