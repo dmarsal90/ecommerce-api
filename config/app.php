@@ -17,6 +17,10 @@ return [
 
     'admin_path' => env('ADMIN_PATH', 'admin'),
 
+    // Used once by the seeder to create the first administrator outside local development.
+    'admin_email' => env('ADMIN_EMAIL'),
+    'admin_password' => env('ADMIN_PASSWORD'),
+
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
 
     /*
