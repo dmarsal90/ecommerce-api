@@ -37,6 +37,12 @@ class StockLockService implements StockServiceInterface
 
         DB::transaction(function () use ($item, $quantity) {
             $lockedItem = $this->lockForUpdate($item);
+
+            // Checked again under the lock: the earlier check can be stale, or the order can repeat the same item.
+            if (($lockedItem->inventory?->available ?? $lockedItem->quantity) < $quantity) {
+                throw new \InvalidArgumentException('Not enough stock available.');
+            }
+
             $lockedItem->decrement('quantity', $quantity);
             $lockedItem->inventory?->decrement('available', $quantity);
         });
