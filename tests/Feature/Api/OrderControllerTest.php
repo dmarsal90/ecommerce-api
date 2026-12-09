@@ -5,7 +5,11 @@ namespace Tests\Feature\Api;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\ProductAttribute;
+use App\Models\ProductAttributeValue;
+use App\Models\ProductVariant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -61,6 +65,26 @@ class OrderControllerTest extends TestCase
             ->assertJsonStructure([
                 'data' => ['id', 'order_number', 'status', 'total', 'items', 'addresses'],
             ]);
+    }
+
+    public function test_order_items_show_the_photos_of_the_ordered_colour_first(): void
+    {
+        $color = ProductAttribute::create(['name' => 'Color', 'slug' => 'color', 'type' => 'select', 'is_active' => true]);
+        $black = ProductAttributeValue::create(['attribute_id' => $color->id, 'value' => 'Black', 'slug' => 'black', 'is_active' => true]);
+        $blue = ProductAttributeValue::create(['attribute_id' => $color->id, 'value' => 'Blue', 'slug' => 'blue', 'is_active' => true]);
+        $this->product->images()->create(['path' => 'products/black.jpg', 'sort_order' => 1, 'color_value_id' => $black->id]);
+        $this->product->images()->create(['path' => 'products/all.jpg', 'sort_order' => 2]);
+        $this->product->images()->create(['path' => 'products/blue.jpg', 'sort_order' => 3, 'color_value_id' => $blue->id]);
+        $variant = ProductVariant::factory()->create(['product_id' => $this->product->id]);
+        $variant->attributeValues()->attach($blue->id);
+        $order = Order::factory()->create(['user_id' => $this->user->id]);
+        OrderItem::factory()->create(['order_id' => $order->id, 'product_id' => $this->product->id, 'variant_id' => $variant->id]);
+
+        $images = $this->withHeaders(['Authorization' => 'Bearer '.$this->token])
+            ->getJson("/api/orders/{$order->order_number}")->assertOk()
+            ->json('data.items.0.product.images');
+
+        $this->assertSame(['blue', null], array_column($images, 'color'));
     }
 
     public function test_user_cannot_view_other_users_order(): void
