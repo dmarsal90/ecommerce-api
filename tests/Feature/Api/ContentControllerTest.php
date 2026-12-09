@@ -48,6 +48,24 @@ class ContentControllerTest extends TestCase
         $this->getJson('/api/pages/draft')->assertNotFound();
     }
 
+    public function test_page_content_is_served_without_scripts_or_unsafe_links(): void
+    {
+        Page::create([
+            'title' => 'Terms',
+            'slug' => 'terms',
+            'content' => '<h2>Terms</h2><p>Hi <a href="https://shop.test/a">there</a></p><script>alert(1)</script><img src="x" onerror="alert(1)"><a href="javascript:alert(1)">go</a>',
+            'is_active' => true,
+        ]);
+
+        $content = $this->getJson('/api/pages/terms')->assertOk()->json('data.content');
+
+        $this->assertStringContainsString('<h2>Terms</h2>', $content);
+        $this->assertStringContainsString('href="https://shop.test/a"', $content);
+        foreach (['<script', 'alert(1)', 'onerror', 'javascript:'] as $unsafe) {
+            $this->assertStringNotContainsString($unsafe, $content);
+        }
+    }
+
     public function test_config_exposes_shop_settings(): void
     {
         $this->getJson('/api/config')->assertOk()

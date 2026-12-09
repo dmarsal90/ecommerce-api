@@ -13,6 +13,7 @@ use App\Models\Tag;
 use App\Support\MediaUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 // shortcut: explicit field whitelists instead of one Resource class per model; extract Resources if these shapes grow.
 class ContentController extends Controller
@@ -61,7 +62,11 @@ class ContentController extends Controller
     {
         $page = Page::active()->published()->where('slug', $slug)->firstOrFail();
 
-        return response()->json(['data' => $page->only(['title', 'slug', 'content', 'meta_title', 'meta_description', 'template', 'published_at'])]);
+        $data = $page->only(['title', 'slug', 'content', 'meta_title', 'meta_description', 'template', 'published_at']);
+        // The body is HTML typed in the admin: serve it without scripts, event handlers or unsafe links.
+        $data['content'] = filled($data['content']) ? Str::sanitizeHtml($data['content']) : $data['content'];
+
+        return response()->json(['data' => $data]);
     }
 
     public function tags(): JsonResponse
