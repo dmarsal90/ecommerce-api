@@ -21,7 +21,14 @@ class OrderItemResource extends JsonResource
             'product_name' => $this->product_name,
             'variant_name' => $this->variant_name,
             'sku' => $this->sku,
-            'product' => $this->whenLoaded('product', fn () => new ProductResource($this->product)),
+            'product' => $this->whenLoaded('product', function () {
+                // The photos of the colour that was ordered come first, as in the cart.
+                $product = (new ProductResource($this->product))->resolve();
+                $images = $this->product->imagesFor($this->relationLoaded('variant') ? $this->variant : null);
+                $product['images'] = ProductImageResource::collection($images)->resolve();
+
+                return $product;
+            }),
             'variant' => $this->whenLoaded('variant', fn () => new ProductVariantResource($this->variant)),
         ];
     }
